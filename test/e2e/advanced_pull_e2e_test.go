@@ -239,7 +239,7 @@ var _ = Describe("Advanced Pull Model E2E", Label("advanced-pull"), Ordered, fun
 				output, err := utils.Run(cmd)
 				g.Expect(err).NotTo(HaveOccurred())
 				g.Expect(output).To(Equal("Running"))
-			}).Should(Succeed())
+			}).Should(Succeed(), podsAndEvents(hubContext, argoCDNamespace))
 
 			By("verifying ArgoCD redis pod is running on hub")
 			Eventually(func(g Gomega) {
@@ -251,7 +251,7 @@ var _ = Describe("Advanced Pull Model E2E", Label("advanced-pull"), Ordered, fun
 				output, err := utils.Run(cmd)
 				g.Expect(err).NotTo(HaveOccurred())
 				g.Expect(output).To(Equal("Running"))
-			}).Should(Succeed())
+			}).Should(Succeed(), podsAndEvents(hubContext, argoCDNamespace))
 
 			By("verifying ArgoCD repo-server pod is running on hub")
 			Eventually(func(g Gomega) {
@@ -263,7 +263,7 @@ var _ = Describe("Advanced Pull Model E2E", Label("advanced-pull"), Ordered, fun
 				output, err := utils.Run(cmd)
 				g.Expect(err).NotTo(HaveOccurred())
 				g.Expect(output).To(Equal("Running"))
-			}).Should(Succeed())
+			}).Should(Succeed(), podsAndEvents(hubContext, argoCDNamespace))
 
 			By("verifying ArgoCD server pod is running on hub")
 			Eventually(func(g Gomega) {
@@ -275,7 +275,7 @@ var _ = Describe("Advanced Pull Model E2E", Label("advanced-pull"), Ordered, fun
 				output, err := utils.Run(cmd)
 				g.Expect(err).NotTo(HaveOccurred())
 				g.Expect(output).To(Equal("Running"))
-			}).Should(Succeed())
+			}).Should(Succeed(), podsAndEvents(hubContext, argoCDNamespace))
 		})
 
 		It("should reconcile GitOpsCluster and create ManagedClusterAddOn", func() {
@@ -588,7 +588,8 @@ spec:
 			g.Expect(err).NotTo(HaveOccurred())
 			g.Expect(output).To(Equal("Synced"))
 			spokeSyncStatus = output
-		}, 5*time.Minute, 5*time.Second).Should(Succeed())
+		}, 5*time.Minute, 5*time.Second).Should(Succeed(),
+			applicationStatus(cluster1Context, argoCDNamespace, appName))
 
 		By("verifying Application health status on spoke")
 		Eventually(func(g Gomega) {
