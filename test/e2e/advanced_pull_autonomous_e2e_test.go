@@ -180,6 +180,13 @@ spec:
 
 		It("should sync the Application on the spoke and reflect status back to the hub", func() {
 			By("verifying Application sync status on spoke")
+			// "Unknown" means Argo CD hasn't completed a comparison yet, e.g. the repo
+			// server wasn't ready or the first fetch of the source repo failed. Argo CD
+			// retries that only on its next reconciliation (3 minutes by default), which
+			// is as long as this whole wait. So if the Application stays unsynced, ask
+			// for a hard refresh, at most every 30 seconds.
+			waitStart := time.Now()
+			var lastRefresh time.Time
 			Eventually(func(g Gomega) {
 				cmd := exec.Command("kubectl", "--context", cluster1Context,
 					"get", "application", appName,
@@ -187,8 +194,14 @@ spec:
 					"-o", "jsonpath={.status.sync.status}")
 				output, err := utils.Run(cmd)
 				g.Expect(err).NotTo(HaveOccurred())
+				if output != "Synced" && time.Since(waitStart) > 30*time.Second &&
+					time.Since(lastRefresh) > 30*time.Second {
+					requestHardRefresh(cluster1Context, argoCDNamespace, appName)
+					lastRefresh = time.Now()
+				}
 				g.Expect(output).To(Equal("Synced"))
-			}, 3*time.Minute, 5*time.Second).Should(Succeed())
+			}, 3*time.Minute, 5*time.Second).Should(Succeed(),
+				applicationStatus(cluster1Context, argoCDNamespace, appName))
 
 			By("verifying Application health status on spoke")
 			Eventually(func(g Gomega) {
