@@ -242,6 +242,47 @@ func (r *GitOpsClusterReconciler) getPrincipalTLSCertBytes(
 	return secret.Data[corev1.TLSCertKey], nil
 }
 
+// getTLSSecretCertBytes returns the tls.crt bytes of a TLS secret, read directly from the
+// API server. A missing secret returns (nil, nil); any other failure returns an error.
+func (r *GitOpsClusterReconciler) getTLSSecretCertBytes(
+	ctx context.Context, kubeClient kubernetes.Interface, namespace, name string) ([]byte, error) {
+
+	secret, err := kubeClient.CoreV1().Secrets(namespace).Get(ctx, name, metav1.GetOptions{})
+	if err != nil {
+		if k8serrors.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return secret.Data[corev1.TLSCertKey], nil
+}
+
+// restartPrincipalIfCertChanged restarts the principal when the tls.crt of the named secret
+// differs from the snapshot taken before rotation. Read errors skip the decision (the next
+// resync retries) so a transient failure is never mistaken for a certificate change.
+// Best-effort: a restart failure is logged, not returned.
+func (r *GitOpsClusterReconciler) restartPrincipalIfCertChanged(
+	ctx context.Context, kubeClient kubernetes.Interface, namespace, name string, before []byte, errBefore error) bool {
+
+	after, errAfter := r.getTLSSecretCertBytes(ctx, kubeClient, namespace, name)
+	if errBefore != nil || errAfter != nil {
+		klog.V(2).InfoS("Skipping principal restart decision: could not reliably read cert bytes; will retry next resync",
+			"namespace", namespace, "secret", name, "errBefore", errBefore, "errAfter", errAfter)
+		return false
+	}
+	if bytes.Equal(before, after) {
+		return false
+	}
+	klog.InfoS("TLS certificate changed — restarting principal to load it",
+		"namespace", namespace, "secret", name, "firstIssuance", len(before) == 0)
+	if err := r.restartPrincipalDeployment(ctx, kubeClient, namespace); err != nil {
+		klog.ErrorS(err, "Failed to restart principal after certificate change (non-fatal; will retry next resync)",
+			"namespace", namespace, "secret", name)
+		return false
+	}
+	return true
+}
+
 // restartPrincipalDeployment triggers a rolling restart of the argocd-agent principal
 // Deployment by stamping the conventional restartedAt annotation on its pod template —
 // the same mechanism as `kubectl rollout restart`. This is how the controller keeps the
@@ -258,7 +299,7 @@ func (r *GitOpsClusterReconciler) restartPrincipalDeployment(
 	// timestamp and rolls the Deployment exactly once per cert change.
 	patch := fmt.Sprintf(
 		`{"spec":{"template":{"metadata":{"annotations":{"argocd-pull-integration/principal-cert-restartedAt":%q}}}}}`,
-		time.Now().UTC().Format(time.RFC3339))
+		time.Now().UTC().Format(time.RFC3339Nano))
 
 	names := []string{"argocd-agent-principal", "openshift-gitops-agent-principal"}
 	var lastErr error
@@ -318,10 +359,19 @@ func (r *GitOpsClusterReconciler) EnsureResourceProxyCertificate(ctx context.Con
 		Client:    kubeClient.CoreV1(),
 	}
 
+	// The principal also loads the resource proxy keypair once at startup, so a rotation of
+	// this secret needs a principal restart too. The principal cert is rotated (and the
+	// principal restarted) earlier in the same reconcile, so without this the restarted
+	// principal can come up with the previous resource proxy certificate and keep serving it
+	// until it expires.
+	proxyBefore, proxyErrBefore := r.getTLSSecretCertBytes(ctx, kubeClient, namespace, ArgoCDAgentResourceProxyTLSSecretName)
+
 	// Ensure the resource proxy TLS certificate
 	if err := resourceProxyRotation.EnsureTargetCertKeyPair(signingCertKeyPair, caBundleCerts); err != nil {
 		return fmt.Errorf("failed to ensure resource proxy TLS certificate: %w", err)
 	}
+
+	r.restartPrincipalIfCertChanged(ctx, kubeClient, namespace, ArgoCDAgentResourceProxyTLSSecretName, proxyBefore, proxyErrBefore)
 
 	klog.InfoS("Successfully ensured resource proxy TLS certificate",
 		"namespace", namespace, "secret", ArgoCDAgentResourceProxyTLSSecretName)
