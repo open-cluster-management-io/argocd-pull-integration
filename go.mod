@@ -14,7 +14,7 @@ require (
 	k8s.io/client-go v0.37.3
 	k8s.io/klog/v2 v2.140.0
 	open-cluster-management.io/api v1.4.0
-	open-cluster-management.io/sdk-go v1.5.0
+	open-cluster-management.io/sdk-go v1.5.1
 	sigs.k8s.io/controller-runtime v0.25.3
 	sigs.k8s.io/yaml v1.6.0
 )
