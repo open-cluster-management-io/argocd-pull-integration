@@ -126,9 +126,9 @@ jobs:
           echo "# Argo CD Pull Integration ${{ needs.env.outputs.RELEASE_VERSION }}" > /home/runner/work/changelog.txt
           echo "" >> /home/runner/work/changelog.txt
           echo "This release includes:" >> /home/runner/work/changelog.txt
-          echo "- **Advanced Pull Model Chart**: \`${{ env.CHART_NAME }}-${{ needs.env.outputs.TRIMMED_RELEASE_VERSION }}.tgz\`" >> /home/runner/work/changelog.txt
-          echo "- **Advanced Pull Model CRDs Chart**: \`${{ env.CRDS_CHART_NAME }}-${{ needs.env.outputs.TRIMMED_RELEASE_VERSION }}.tgz\`" >> /home/runner/work/changelog.txt
-          echo "- **Basic Pull Model Chart**: \`${{ env.BASIC_CHART_NAME }}-${{ needs.env.outputs.TRIMMED_RELEASE_VERSION }}.tgz\`" >> /home/runner/work/changelog.txt
+          echo "- **Argo CD Agent Pull Model Chart**: \`${{ env.CHART_NAME }}-${{ needs.env.outputs.TRIMMED_RELEASE_VERSION }}.tgz\`" >> /home/runner/work/changelog.txt
+          echo "- **Argo CD Agent Pull Model CRDs Chart**: \`${{ env.CRDS_CHART_NAME }}-${{ needs.env.outputs.TRIMMED_RELEASE_VERSION }}.tgz\`" >> /home/runner/work/changelog.txt
+          echo "- **ManifestWork Pull Model Chart**: \`${{ env.BASIC_CHART_NAME }}-${{ needs.env.outputs.TRIMMED_RELEASE_VERSION }}.tgz\`" >> /home/runner/work/changelog.txt
       - name: publish release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         env:
