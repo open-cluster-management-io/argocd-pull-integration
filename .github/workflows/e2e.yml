@@ -72,7 +72,7 @@ jobs:
         run: |
           kind load docker-image --name=cluster1 quay.io/open-cluster-management/argocd-pull-integration:latest
 
-      - name: Run advanced pull e2e test
+      - name: Run Argo CD Agent Pull e2e test
         env:
           KUBECONFIG: /home/runner/.kube/config
         run: make test-e2e-advanced-pull
@@ -126,7 +126,7 @@ jobs:
         run: |
           kind load docker-image --name=cluster1 quay.io/open-cluster-management/argocd-pull-integration:latest
 
-      - name: Run advanced pull custom namespace e2e test
+      - name: Run Argo CD Agent Pull custom namespace e2e test
         env:
           KUBECONFIG: /home/runner/.kube/config
         run: make test-e2e-advanced-pull-custom-namespace
@@ -180,7 +180,7 @@ jobs:
         run: |
           kind load docker-image --name=cluster1 quay.io/open-cluster-management/argocd-pull-integration:latest
 
-      - name: Run advanced pull autonomous mode e2e test
+      - name: Run Argo CD Agent Pull autonomous mode e2e test
         env:
           KUBECONFIG: /home/runner/.kube/config
         run: make test-e2e-advanced-pull-autonomous
@@ -234,7 +234,7 @@ jobs:
         run: |
           kind load docker-image --name=cluster1 quay.io/open-cluster-management/argocd-pull-integration:latest
 
-      - name: Run advanced pull existing-ArgoCD e2e test
+      - name: Run Argo CD Agent Pull existing-ArgoCD e2e test
         env:
           KUBECONFIG: /home/runner/.kube/config
         run: make test-e2e-advanced-pull-existing-argocd
@@ -288,7 +288,7 @@ jobs:
         run: |
           kind load docker-image --name=cluster1 quay.io/open-cluster-management/argocd-pull-integration:latest
 
-      - name: Run basic pull e2e test
+      - name: Run ManifestWork Pull e2e test
         env:
           KUBECONFIG: /home/runner/.kube/config
         run: make test-e2e-basic-pull

@@ -5,11 +5,11 @@ application delivery for multi-cluster environments using
 [Open Cluster Management (OCM)](https://open-cluster-management.io/) and
 [Argo CD Agent](https://argocd-agent.readthedocs.io/).
 
-This repository provides the **advanced pull model** powered by [argocd-agent](https://argocd-agent.readthedocs.io/), delivering superior Argo CD UI integration with full application status synchronization, detailed resource health, and live state comparison. While slightly more complex to set up than the basic model, the OCM `GitOpsCluster` custom resource automates the entire deployment setup process.
+This repository provides the **Argo CD Agent Pull model** powered by [argocd-agent](https://argocd-agent.readthedocs.io/), delivering superior Argo CD UI integration with full application status synchronization, detailed resource health, and live state comparison. While slightly more complex to set up than the ManifestWork Pull model, the OCM `GitOpsCluster` custom resource automates the entire deployment setup process.
 
-The **basic pull model** is also supported for simpler use cases.
+The **ManifestWork Pull model** is also supported for simpler use cases.
 
-TLDR: See [Getting Started with Advanced Pull Model (argocd-agent)](#getting-started-with-advanced-pull-model-argocd-agent)
+TLDR: See [Getting Started with Argo CD Agent Pull Model](#getting-started-with-argo-cd-agent-pull-model)
 
 ## Overview
 
@@ -17,9 +17,11 @@ Traditional Argo CD deployments use a "push" model where applications are pushed
 
 ## Two Deployment Models
 
-### Basic Pull Model
+<a id="basic-pull-model"></a>
 
-The basic pull model is a simpler approach that wraps Argo CD Application CRs in OCM ManifestWork objects and distributes them to managed clusters. It uses Argo CD's [skip-reconcile feature](https://argo-cd.readthedocs.io/en/latest/user-guide/skip_reconcile/) to prevent the hub from reconciling applications, allowing local Argo CD instances on managed clusters to handle reconciliation.
+### ManifestWork Pull Model
+
+The ManifestWork Pull model is a simpler approach that wraps Argo CD Application CRs in OCM ManifestWork objects and distributes them to managed clusters. It uses Argo CD's [skip-reconcile feature](https://argo-cd.readthedocs.io/en/latest/user-guide/skip_reconcile/) to prevent the hub from reconciling applications, allowing local Argo CD instances on managed clusters to handle reconciliation.
 
 ```mermaid
 graph LR
@@ -52,11 +54,13 @@ graph LR
 6. Basic status information is reflected back through ManifestWork
 
 **For complete documentation and deployment instructions, see:**
-[OCM Basic Pull Model Solution](https://github.com/open-cluster-management-io/ocm/tree/main/solutions/deploy-argocd-apps-pull)
+[OCM ManifestWork Pull Model Solution](https://github.com/open-cluster-management-io/ocm/tree/main/solutions/deploy-argocd-apps-pull)
 
-### Advanced Pull Model (argocd-agent)
+<a id="advanced-pull-model-argocd-agent"></a>
 
-The advanced pull model powered by [argocd-agent](https://argocd-agent.readthedocs.io/) provides multi-cluster GitOps with superior Argo CD integration. This model delivers the full Argo CD experience across all your clusters with complete status synchronization visible in the Argo CD UI.
+### Argo CD Agent Pull Model
+
+The Argo CD Agent Pull model powered by [argocd-agent](https://argocd-agent.readthedocs.io/) provides multi-cluster GitOps with superior Argo CD integration. This model delivers the full Argo CD experience across all your clusters with complete status synchronization visible in the Argo CD UI.
 
 ```mermaid
 graph LR
@@ -82,7 +86,7 @@ graph LR
 - **Superior Argo CD UI Integration**: Full application details, resource tree, live state, and sync status displayed perfectly in the Argo CD UI
 - **Complete Status Synchronization**: Detailed resource health, sync state, and errors reflected back to the hub in real-time
 - **Better Argo CD Core Integration**: Built on the official argocd-agent project with direct integration to Argo CD core
-- **Automated Setup via OCM GitOpsCluster**: The OCM `GitOpsCluster` CR automates the entire deployment process - while more advanced than the basic model, it handles all complexity
+- **Automated Setup via OCM GitOpsCluster**: The OCM `GitOpsCluster` CR automates the entire deployment process - while more advanced than the ManifestWork Pull model, it handles all complexity
 
 **How it works:**
 1. Create a OCM `GitOpsCluster` CR that references an OCM Placement to select target clusters
@@ -92,7 +96,7 @@ graph LR
 
 **ApplicationSet Integration:**
 
-The advanced pull model uses **destination-based mapping** where Applications are routed to managed clusters based on `spec.destination.name`. This enables natural `ApplicationSet` integration:
+The Argo CD Agent Pull model uses **destination-based mapping** where Applications are routed to managed clusters based on `spec.destination.name`. This enables natural `ApplicationSet` integration:
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -132,9 +136,11 @@ The `clusterDecisionResource` generator reads from OCM `PlacementDecision` resou
 
 For detailed argocd-agent architecture and operational modes, see [argocd-agent Documentation](https://argocd-agent.readthedocs.io/).
 
-## Comparison: Basic vs Advanced
+<a id="comparison-basic-vs-advanced"></a>
 
-| Feature | Basic Pull Model | Advanced Pull Model (argocd-agent) |
+## Comparison: ManifestWork Pull vs Argo CD Agent Pull
+
+| Feature | ManifestWork Pull Model | Argo CD Agent Pull Model |
 |---------|-----------------|-----------------------------------|
 | **Ease of Setup** | ✅ Easier - minimal configuration | ⚠️ More complex - automated via GitOpsCluster |
 | **Argo CD UI Display** | ⚠️ Limited UI information | ✅ Full Argo CD UI with resource tree & live state |
@@ -150,19 +156,21 @@ For detailed argocd-agent architecture and operational modes, see [argocd-agent 
 
 ### When to Use Each Model
 
-**Use the Basic Pull Model if:**
+**Use the ManifestWork Pull Model if:**
 - You want quick setup with minimal components
 - Basic status feedback is sufficient
 - You're just getting started with pull-based deployments
 
-**Use the Advanced Pull Model (this repo) if:**
+**Use the Argo CD Agent Pull Model (this repo) if:**
 - You need complete application status visibility on the hub
 - You want automated setup and lifecycle management
 - You need detailed resource health and sync information
 - You need full Argo CD UI integration
 - You want simplified management of many clusters via OCM `GitOpsCluster` CR
 
-## Getting Started with Advanced Pull Model (argocd-agent)
+<a id="getting-started-with-advanced-pull-model-argocd-agent"></a>
+
+## Getting Started with Argo CD Agent Pull Model
 
 ### Installation
 
@@ -197,7 +205,7 @@ The CRDs come from a separate chart that is installed first. Helm does not relia
 This installs the GitOpsCluster controller and creates a GitOpsCluster resource that automatically deploys argocd-agent to your managed clusters.
 
 **For complete documentation and deployment instructions, see:**
-[OCM Advanced Pull Model Argo CD Agent Solution](https://github.com/open-cluster-management-io/ocm/tree/main/solutions/argocd-agent)
+[OCM Argo CD Agent Pull Solution](https://github.com/open-cluster-management-io/ocm/tree/main/solutions/argocd-agent)
 
 ### Understanding GitOpsCluster
 

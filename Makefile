@@ -132,7 +132,7 @@ setup-e2e-clusters: ## Setup KinD clusters, build and load controller image
 	$(KIND) load docker-image $(E2E_IMG) --name $(SPOKE_CLUSTER)
 
 .PHONY: test-e2e-advanced-pull
-test-e2e-advanced-pull: manifests generate fmt vet ## Run advanced pull model e2e tests (assumes clusters exist)
+test-e2e-advanced-pull: manifests generate fmt vet ## Run Argo CD Agent Pull model e2e tests (assumes clusters exist)
 	@echo "===== Setting up OCM environment ====="
 	CLUSTERADM_VERSION=$(CLUSTERADM_VERSION) ./test/e2e/scripts/setup_ocm_env.sh
 	@echo ""
@@ -166,13 +166,13 @@ test-e2e-advanced-pull: manifests generate fmt vet ## Run advanced pull model e2
 	$(KUBECTL) --context kind-$(HUB_CLUSTER) wait --for=jsonpath='{.spec.type}'=NodePort \
 		svc/argocd-agent-principal -n argocd --timeout=120s || true
 	@echo ""
-	@echo "===== Running advanced pull model e2e tests ====="
+	@echo "===== Running Argo CD Agent Pull model e2e tests ====="
 	go test -tags=e2e -timeout 20m ./test/e2e/ -v -ginkgo.v --ginkgo.label-filter="advanced-pull"
 	@echo ""
-	@echo "===== Advanced Pull E2E Tests Complete ====="
+	@echo "===== Argo CD Agent Pull E2E Tests Complete ====="
 
 .PHONY: test-e2e-advanced-pull-autonomous
-test-e2e-advanced-pull-autonomous: manifests generate fmt vet ## Run advanced pull model e2e tests in autonomous mode (assumes clusters exist)
+test-e2e-advanced-pull-autonomous: manifests generate fmt vet ## Run Argo CD Agent Pull model e2e tests in autonomous mode (assumes clusters exist)
 	@echo "===== Setting up OCM environment ====="
 	CLUSTERADM_VERSION=$(CLUSTERADM_VERSION) ./test/e2e/scripts/setup_ocm_env.sh
 	@echo ""
@@ -193,19 +193,19 @@ test-e2e-advanced-pull-autonomous: manifests generate fmt vet ## Run advanced pu
 	$(KUBECTL) --context kind-$(HUB_CLUSTER) wait --for=jsonpath='{.spec.type}'=NodePort \
 		svc/argocd-agent-principal -n argocd --timeout=120s || true
 	@echo ""
-	@echo "===== Running advanced pull model autonomous mode e2e tests ====="
+	@echo "===== Running Argo CD Agent Pull model autonomous mode e2e tests ====="
 	go test -tags=e2e -timeout 20m ./test/e2e/ -v -ginkgo.v --ginkgo.label-filter="advanced-pull-autonomous"
 	@echo ""
-	@echo "===== Advanced Pull Autonomous Mode E2E Tests Complete ====="
+	@echo "===== Argo CD Agent Pull Autonomous Mode E2E Tests Complete ====="
 
 .PHONY: test-e2e-advanced-pull-autonomous-local
-test-e2e-advanced-pull-autonomous-local: ## Complete advanced pull model autonomous mode e2e test with kind cluster setup
+test-e2e-advanced-pull-autonomous-local: ## Complete Argo CD Agent Pull model autonomous mode e2e test with kind cluster setup
 	$(MAKE) setup-e2e-clusters
 	@echo ""
 	$(MAKE) test-e2e-advanced-pull-autonomous
 
 .PHONY: test-e2e-advanced-pull-existing-argocd
-test-e2e-advanced-pull-existing-argocd: manifests generate fmt vet ## Run advanced pull model e2e tests adopting a pre-existing hub ArgoCD (assumes clusters exist)
+test-e2e-advanced-pull-existing-argocd: manifests generate fmt vet ## Run Argo CD Agent Pull model e2e tests adopting a pre-existing hub ArgoCD (assumes clusters exist)
 	@echo "===== Setting up OCM environment ====="
 	CLUSTERADM_VERSION=$(CLUSTERADM_VERSION) ./test/e2e/scripts/setup_ocm_env.sh
 	@echo ""
@@ -252,25 +252,25 @@ test-e2e-advanced-pull-existing-argocd: manifests generate fmt vet ## Run advanc
 	$(KUBECTL) --context kind-$(HUB_CLUSTER) wait --for=jsonpath='{.spec.type}'=NodePort \
 		svc/argocd-agent-principal -n argocd --timeout=120s || true
 	@echo ""
-	@echo "===== Running advanced pull model existing-ArgoCD e2e tests ====="
+	@echo "===== Running Argo CD Agent Pull model existing-ArgoCD e2e tests ====="
 	go test -tags=e2e -timeout 20m ./test/e2e/ -v -ginkgo.v --ginkgo.label-filter="advanced-pull-existing-argocd"
 	@echo ""
-	@echo "===== Advanced Pull Existing ArgoCD E2E Tests Complete ====="
+	@echo "===== Argo CD Agent Pull Existing ArgoCD E2E Tests Complete ====="
 
 .PHONY: test-e2e-advanced-pull-existing-argocd-local
-test-e2e-advanced-pull-existing-argocd-local: ## Complete advanced pull model existing-ArgoCD e2e test with kind cluster setup
+test-e2e-advanced-pull-existing-argocd-local: ## Complete Argo CD Agent Pull model existing-ArgoCD e2e test with kind cluster setup
 	$(MAKE) setup-e2e-clusters
 	@echo ""
 	$(MAKE) test-e2e-advanced-pull-existing-argocd
 
 .PHONY: test-e2e-advanced-pull-local
-test-e2e-advanced-pull-local: ## Complete advanced pull model e2e test with kind cluster setup
+test-e2e-advanced-pull-local: ## Complete Argo CD Agent Pull model e2e test with kind cluster setup
 	$(MAKE) setup-e2e-clusters
 	@echo ""
 	$(MAKE) test-e2e-advanced-pull
 
 .PHONY: test-e2e-advanced-pull-custom-namespace
-test-e2e-advanced-pull-custom-namespace: manifests generate fmt vet ## Run advanced pull e2e test with custom ArgoCD namespaces
+test-e2e-advanced-pull-custom-namespace: manifests generate fmt vet ## Run Argo CD Agent Pull e2e test with custom ArgoCD namespaces
 	@echo "===== Setting up OCM environment ====="
 	CLUSTERADM_VERSION=$(CLUSTERADM_VERSION) ./test/e2e/scripts/setup_ocm_env.sh
 	@echo ""
@@ -300,18 +300,18 @@ test-e2e-advanced-pull-custom-namespace: manifests generate fmt vet ## Run advan
 	SPOKE_ARGOCD_OPERATOR_NAMESPACE=argocdnot-operator-system \
 	go test -tags=e2e -timeout 20m ./test/e2e/ -v -ginkgo.v --ginkgo.label-filter="advanced-pull-custom-namespace"
 	@echo ""
-	@echo "===== Advanced Pull Custom Namespace E2E Tests Complete ====="
+	@echo "===== Argo CD Agent Pull Custom Namespace E2E Tests Complete ====="
 	@echo "Hub context: kind-$(HUB_CLUSTER) (ArgoCD: notargocd, Operator: notargocd-operator-system)"
 	@echo "Spoke context: kind-$(SPOKE_CLUSTER) (ArgoCD: argocdnot, Operator: argocdnot-operator-system)"
 
 .PHONY: test-e2e-advanced-pull-custom-namespace-local
-test-e2e-advanced-pull-custom-namespace-local: ## Complete advanced pull e2e test with custom namespaces (cluster setup + tests)
+test-e2e-advanced-pull-custom-namespace-local: ## Complete Argo CD Agent Pull e2e test with custom namespaces (cluster setup + tests)
 	$(MAKE) setup-e2e-clusters
 	@echo ""
 	$(MAKE) test-e2e-advanced-pull-custom-namespace
 
 .PHONY: test-e2e-basic-pull
-test-e2e-basic-pull: manifests generate fmt vet ## Run e2e tests for basic pull model (assumes clusters exist and images loaded)
+test-e2e-basic-pull: manifests generate fmt vet ## Run e2e tests for ManifestWork Pull model (assumes clusters exist and images loaded)
 	@echo "===== Setting up OCM environment ====="
 	CLUSTERADM_VERSION=$(CLUSTERADM_VERSION) ./test/e2e/scripts/setup_ocm_env.sh
 	@echo ""
@@ -330,7 +330,7 @@ test-e2e-basic-pull: manifests generate fmt vet ## Run e2e tests for basic pull 
 	$(KUBECTL) -n argocd rollout restart deployment argocd-applicationset-controller
 	$(KUBECTL) -n argocd rollout status deployment argocd-applicationset-controller --timeout=60s
 	@echo ""
-	@echo "===== Installing basic pull controller via Helm ====="
+	@echo "===== Installing ManifestWork Pull controller via Helm ====="
 	$(KUBECTL) config use-context kind-$(HUB_CLUSTER)
 	helm install argocd-pull-integration \
 		./charts/argocd-pull-integration \
@@ -341,19 +341,19 @@ test-e2e-basic-pull: manifests generate fmt vet ## Run e2e tests for basic pull 
 	$(KUBECTL) apply -f hack/e2e/mca.yaml --context kind-$(HUB_CLUSTER)
 	$(KUBECTL) apply -f hack/e2e/appproj.yaml --context kind-$(HUB_CLUSTER)
 	@echo ""
-	@echo "===== Running e2e basic pull tests ====="
+	@echo "===== Running e2e ManifestWork Pull tests ====="
 	$(KUBECTL) config use-context kind-$(HUB_CLUSTER)
 	go test -tags=e2e -timeout 20m ./test/e2e/ -v -ginkgo.v --ginkgo.label-filter="basic-pull"
 	@echo ""
-	@echo "===== Basic Pull E2E Tests Complete ====="
+	@echo "===== ManifestWork Pull E2E Tests Complete ====="
 	@echo "Hub context: kind-$(HUB_CLUSTER)"
 	@echo "Spoke context: kind-$(SPOKE_CLUSTER)"
 
 .PHONY: test-e2e-basic-pull-local
-test-e2e-basic-pull-local: ## Complete basic pull model e2e test (cluster setup + deployment + tests)
+test-e2e-basic-pull-local: ## Complete ManifestWork Pull model e2e test (cluster setup + deployment + tests)
 	$(MAKE) setup-e2e-clusters
 	@echo ""
-	@echo "===== Running basic pull tests ====="
+	@echo "===== Running ManifestWork Pull tests ====="
 	$(MAKE) test-e2e-basic-pull
 
 ##@ Build

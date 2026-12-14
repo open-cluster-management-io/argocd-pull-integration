@@ -36,7 +36,7 @@ import (
 // simulates "pre-existing" by applying the chart's own hub argocd-operator/ArgoCD CR templates
 // directly via kubectl before installing the chart, standing in for an install done by other
 // means (a separate Helm release, a different tool, or a hand-rolled manifest).
-var _ = Describe("Advanced Pull Model E2E - Existing Hub ArgoCD", Label("advanced-pull-existing-argocd"), Ordered, func() {
+var _ = Describe("Argo CD Agent Pull Model E2E - Existing Hub ArgoCD", Label("advanced-pull-existing-argocd"), Ordered, func() {
 	SetDefaultEventuallyTimeout(5 * time.Minute)
 	SetDefaultEventuallyPollingInterval(5 * time.Second)
 

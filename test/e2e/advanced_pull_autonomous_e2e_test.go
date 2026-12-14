@@ -40,7 +40,7 @@ import (
 // argocd-agent's autonomous mode docs: "Argo CD configuration management must be
 // externalized"). This test provisions that AppProject directly to stand in for that GitOps
 // step.
-var _ = Describe("Advanced Pull Model E2E - Autonomous Mode", Label("advanced-pull-autonomous"), Ordered, func() {
+var _ = Describe("Argo CD Agent Pull Model E2E - Autonomous Mode", Label("advanced-pull-autonomous"), Ordered, func() {
 	SetDefaultEventuallyTimeout(5 * time.Minute)
 	SetDefaultEventuallyPollingInterval(5 * time.Second)
 

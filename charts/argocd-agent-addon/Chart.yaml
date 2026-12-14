@@ -1,6 +1,6 @@
 apiVersion: v2
 appVersion: 0.30.0
-description: Argo CD Agent Add-on for Open Cluster Management (Advanced Pull Model)
+description: Argo CD Agent Add-on for Open Cluster Management (Argo CD Agent Pull Model)
 name: argocd-agent-addon
 type: application
 version: 0.30.0

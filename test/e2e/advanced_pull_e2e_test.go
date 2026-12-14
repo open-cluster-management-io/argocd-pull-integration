@@ -31,7 +31,7 @@ import (
 	"open-cluster-management.io/argocd-pull-integration/test/utils"
 )
 
-var _ = Describe("Advanced Pull Model E2E", Label("advanced-pull"), Ordered, func() {
+var _ = Describe("Argo CD Agent Pull Model E2E", Label("advanced-pull"), Ordered, func() {
 	SetDefaultEventuallyTimeout(5 * time.Minute)
 	SetDefaultEventuallyPollingInterval(5 * time.Second)
 

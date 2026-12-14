@@ -118,11 +118,11 @@ func main() {
 	flag.BoolVar(&enableLeaderElection, "leader-elect", false,
 		"Enable leader election for controller manager. "+
 			"Enabling this will ensure there is only one active controller manager.")
-	flag.StringVar(&argoCDNamespace, "argocd-namespace", "argocd", "The namespace where ArgoCD Secrets are created (basic mode only).")
+	flag.StringVar(&argoCDNamespace, "argocd-namespace", "argocd", "The namespace where ArgoCD Secrets are created (ManifestWork Pull mode only; --mode=basic).")
 	flag.StringVar(&cacheNamespace, "cache-namespace", "", "Limit the controller's cache of namespaced core, RBAC and "+
 		"GitOpsCluster objects to this namespace, so it needs no cluster-wide access to Secrets. GitOpsClusters "+
 		"outside it are ignored. Empty (the default) watches all namespaces (controller mode only).")
-	flag.IntVar(&manifestWorkCleanupIntervalMin, "manifestwork-cleanup-interval", 5, "The interval in minutes for cleaning up orphaned ManifestWorks (basic mode only).")
+	flag.IntVar(&manifestWorkCleanupIntervalMin, "manifestwork-cleanup-interval", 5, "The interval in minutes for cleaning up orphaned ManifestWorks (ManifestWork Pull mode only; --mode=basic).")
 	flag.BoolVar(&secureMetrics, "metrics-secure", true,
 		"If set, the metrics endpoint is served securely via HTTPS. Use --metrics-secure=false to use HTTP instead.")
 	flag.StringVar(&webhookCertPath, "webhook-cert-path", "", "The directory that contains the webhook certificate.")
@@ -161,7 +161,7 @@ func main() {
 		return
 	}
 
-	// Check if running in basic mode
+	// Check if running in ManifestWork Pull mode
 	if mode == "basic" {
 		runBasicMode()
 		return
@@ -350,9 +350,9 @@ func runCleanupMode() {
 	}
 }
 
-// runBasicMode runs the application in basic pull model mode
+// runBasicMode runs the application in ManifestWork Pull mode
 func runBasicMode() {
-	setupLog.Info("Starting in basic pull model mode")
+	setupLog.Info("Starting in ManifestWork Pull mode")
 
 	basicScheme := runtime.NewScheme()
 	utilruntime.Must(clientgoscheme.AddToScheme(basicScheme))
@@ -410,9 +410,9 @@ func runBasicMode() {
 	}
 	setupLog.Info("ManifestWork cleanup controller added", "interval", cleanupInterval.String())
 
-	setupLog.Info("starting basic pull model manager with unstructured Application")
+	setupLog.Info("starting ManifestWork Pull manager with unstructured Application")
 	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
-		setupLog.Error(err, "problem running basic manager")
+		setupLog.Error(err, "problem running ManifestWork Pull manager")
 		os.Exit(1)
 	}
 }
