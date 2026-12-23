@@ -3,7 +3,7 @@ module open-cluster-management.io/argocd-pull-integration
 go 1.26.7
 
 require (
-	github.com/onsi/ginkgo/v2 v2.39.0
+	github.com/onsi/ginkgo/v2 v2.39.1
 	github.com/onsi/gomega v1.46.0
 	github.com/openshift/library-go v0.0.0-20260721103755-0c9fbc9f043a
 	helm.sh/helm/v3 v3.22.2
