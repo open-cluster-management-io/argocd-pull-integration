@@ -28,6 +28,8 @@ spec:
       serviceAccountName: argocd-pull-integration-controller-manager
       securityContext:
         runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: manager
         image: "{{ .Values.image }}:{{ .Values.tag }}"
